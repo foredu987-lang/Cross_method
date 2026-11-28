@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>一元二次式因式分解接力挑戰賽（40秒限時接力版）</title>
+<!-- 載入外部 150 題無重複題庫 -->
+<script src="questions.js"></script>
+<style>
+  :root {
+    --bg-color: #0f172a;
+    --panel-bg: #1e293b;
+    --card-bg: #334155;
+    --primary: #38bdf8;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 全螢幕遮罩共用 */
+  #setup-modal, #handover-modal, #podium-modal, #pause-modal, #confirm-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.96);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #handover-modal, #podium-modal, #pause-modal, #confirm-modal {
+    display: none;
+  }
+
+  /* 暫停遮罩（遮住題目防止偷看思考） */
+  #pause-modal {
+    z-index: 110;
+    background: rgba(15, 23, 42, 0.98);
+  }
+
+  /* 確認警示彈窗層級最高 */
+  #confirm-modal {
+    z-index: 150;
+    background: rgba(2, 6, 23, 0.88);
+    backdrop-filter: blur(4px);
+  }
+
+  .setup-box {
+    background: var(--panel-bg);
+    border: 2px solid var(--primary);
+    border-radius: 24px;
+    padding: 28px 36px;
+    max-width: 820px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .setup-box h1 {
+    margin: 0 0 12px;
+    font-size: 2.1rem;
+    color: var(--primary);
+  }
+
+  .setup-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .setup-card {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 14px 20px;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .setup-card label {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #cbd5e1;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .select-btn {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .select-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .summary-pill {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--warning);
+    color: #fde68a;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+
+  .start-btn {
+    background: var(--success);
+    color: #052e16;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 48px;
+    font-size: 1.6rem;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 6px 0 #15803d;
+    transition: transform 0.1s;
+  }
+
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #15803d;
+  }
+
+
+  /* 遊戲規則說明彈窗 */
+  #rules-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.92);
+    backdrop-filter: blur(4px);
+    z-index: 160;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .rules-box {
+    background: var(--panel-bg);
+    border: 3px solid var(--primary);
+    border-radius: 24px;
+    padding: 28px 36px;
+    max-width: 780px;
+    width: 100%;
+    text-align: left;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .rules-box h2 {
+    margin: 0 0 16px;
+    font-size: 1.9rem;
+    color: var(--primary);
+    text-align: center;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .rule-item {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 14px 18px;
+  }
+
+  .rule-item h3 {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    color: #fbbf24;
+  }
+
+  .rule-item p, .rule-item ul {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #e2e8f0;
+    line-height: 1.55;
+  }
+
+  .rule-item ul {
+    padding-left: 20px;
+  }
+
+  .setup-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .rules-btn {
+    background: #1e3a8a;
+    color: #bae6fd;
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    padding: 15px 30px;
+    font-size: 1.45rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #172554;
+    transition: transform 0.1s;
+  }
+
+  .rules-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #172554;
+  }
+
+  /* 確認警示彈窗樣式 */
+  .confirm-box {
+    background: var(--panel-bg);
+    border: 3px solid var(--warning);
+    border-radius: 24px;
+    padding: 32px 36px;
+    max-width: 540px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .confirm-icon {
+    font-size: 3.6rem;
+    margin-bottom: 8px;
+  }
+
+  .confirm-title {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: #fbbf24;
+    margin-bottom: 12px;
+  }
+
+  .confirm-desc {
+    font-size: 1.25rem;
+    color: #e2e8f0;
+    line-height: 1.6;
+    margin-bottom: 26px;
+  }
+
+  .confirm-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .confirm-btn-cancel {
+    background: #334155;
+    color: #f8fafc;
+    border: 2px solid #64748b;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .confirm-btn-ok {
+    background: var(--warning);
+    color: #451a03;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    cursor: pointer;
+    flex: 1;
+    box-shadow: 0 4px 0 #b45309;
+  }
+
+  .confirm-btn-ok.danger {
+    background: var(--danger);
+    color: #ffffff;
+    box-shadow: 0 4px 0 #991b1b;
+  }
+
+  /* 暫停遮罩樣式 */
+  .pause-box {
+    background: #1e293b;
+    border: 3px solid var(--primary);
+    border-radius: 28px;
+    padding: 40px 48px;
+    max-width: 620px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(56, 189, 248, 0.25);
+  }
+
+  /* 10秒換人防作弊空白遮罩 */
+  .handover-box {
+    text-align: center;
+    max-width: 780px;
+    width: 100%;
+    padding: 36px;
+    border-radius: 28px;
+    background: #1e293b;
+    border: 3px solid var(--warning);
+    box-shadow: 0 0 60px rgba(245, 158, 11, 0.25);
+  }
+
+  .handover-subtitle {
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .handover-player {
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    font-weight: 900;
+    color: #fbbf24;
+    margin: 10px 0;
+  }
+
+  .handover-difficulty {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    border: 1px solid var(--primary);
+    margin-bottom: 16px;
+  }
+
+  .handover-countdown {
+    font-size: 7.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 0 30px rgba(245, 158, 11, 0.8);
+    margin: 12px 0 20px;
+  }
+
+  .skip-handover-btn {
+    background: #334155;
+    color: #e2e8f0;
+    border: 2px solid #64748b;
+    border-radius: 12px;
+    padding: 10px 24px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* 頂部小組計分板 */
+  header {
+    background: var(--panel-bg);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #334155;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .teams-container {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  .team-card {
+    background: var(--card-bg);
+    border: 3px solid transparent;
+    border-radius: 12px;
+    padding: 6px 14px;
+    min-width: 145px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .team-card.active {
+    border-color: var(--warning);
+    background: rgba(245, 158, 11, 0.2);
+    transform: scale(1.03);
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.45);
+  }
+
+  .team-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-weight: bold;
+  }
+
+  .team-card.active .team-header-row {
+    color: var(--warning);
+  }
+
+  .team-score {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--text-main);
+    line-height: 1.15;
+  }
+
+  .team-sub-info {
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .header-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    background: #334155;
+    color: #e2e8f0;
+    border: 2px solid #475569;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.15s;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+
+  .icon-btn.bgm-on {
+    border-color: var(--primary);
+    color: #bae6fd;
+  }
+
+  .icon-btn.btn-pause {
+    border-color: #38bdf8;
+    color: #7dd3fc;
+  }
+
+  .icon-btn.btn-next-player {
+    border-color: #f59e0b;
+    color: #fde047;
+  }
+
+  .icon-btn.btn-exit {
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+
+  /* 主遊戲區 */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 20px 14px;
+    width: 100%;
+    height: calc(100vh - 84px);
+    position: relative;
+  }
+
+  /* 上方：題目、40秒進度條與答題槽 */
+  .top-arena {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 3px solid var(--primary);
+    border-radius: 20px;
+    padding: 10px 22px 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .top-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .question-info {
+    flex: 1.25;
+    min-width: 280px;
+    text-align: center;
+  }
+
+  .question-meta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    margin-bottom: 2px;
+    flex-wrap: wrap;
+  }
+
+  .diff-badge {
+    padding: 2px 12px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 900;
+  }
+
+  .diff-1 { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+  .diff-2 { background: rgba(245, 158, 11, 0.2); color: #fde047; border: 1px solid #f59e0b; }
+  .diff-3 { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
+
+  .target-polynomial {
+    font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffffff;
+    margin: 2px 0;
+  }
+
+  .target-polynomial sup {
+    font-size: 0.6em;
+  }
+
+  /* 答題槽 */
+  .slots-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 310px;
+  }
+
+  .factor-slot {
+    width: clamp(145px, 18vw, 225px);
+    height: 76px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 3px dashed #64748b;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-weight: 900;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .factor-slot.filled {
+    background: #1e3a8a;
+    border: 3px solid var(--primary);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+  }
+
+  .factor-slot.correct-flash {
+    background: #14532d;
+    border-color: var(--success);
+    box-shadow: 0 0 30px var(--success);
+    transform: scale(1.06);
+  }
+
+  .factor-slot.wrong-flash {
+    background: #7f1d1d;
+    border-color: var(--danger);
+    box-shadow: 0 0 30px var(--danger);
+    animation: shake 0.4s ease-in-out;
+  }
+
+  .multiply-sign {
+    font-size: 2.1rem;
+    font-weight: bold;
+    color: var(--text-muted);
+  }
+
+  /* 40秒精準倒數條 */
+  .timer-bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .timer-label {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fbbf24;
+    min-width: 125px;
+    text-align: right;
+  }
+
+  .timer-label.urgent {
+    color: #ef4444;
+    animation: pulseText 0.5s infinite alternate;
+  }
+
+  .timer-track {
+    flex: 1;
+    height: 16px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 2px solid #334155;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #22c55e, #38bdf8);
+    transition: width 0.1s linear, background-color 0.3s;
+  }
+
+  .timer-fill.urgent {
+    background: linear-gradient(90deg, #ef4444, #f59e0b);
+  }
+
+  /* 下方：隨機散落 + 傾斜擺放舞台 */
+  #scatter-arena {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    margin-top: 10px;
+    background: radial-gradient(circle at center, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0.2) 100%);
+    border: 2px dashed #334155;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .scatter-card {
+    position: absolute;
+    background: linear-gradient(145deg, #334155, #1e293b);
+    border: 3px solid #64748b;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #f8fafc;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.15s,
+                border-color 0.15s,
+                box-shadow 0.15s;
+    will-change: transform;
+  }
+
+  .scatter-card.selected {
+    background: linear-gradient(145deg, #0284c7, #0369a1);
+    border-color: #7dd3fc;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
+    z-index: 15 !important;
+  }
+
+  /* 飄字與特效 */
+  .floating-feedback {
+    position: fixed;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3.1rem;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 60;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+    animation: floatUp 0.9s ease-out forwards;
+  }
+
+  #particle-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 55;
+  }
+
+  /* 最終頒獎台樣式 */
+  .podium-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .podium-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid #475569;
+    border-radius: 16px;
+    padding: 14px 24px;
+    font-size: 1.4rem;
+    font-weight: bold;
+  }
+
+  .podium-item.rank-1 {
+    border-color: #fbbf24;
+    background: rgba(245, 158, 11, 0.2);
+    font-size: 1.65rem;
+    color: #fde047;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-14px); }
+    40% { transform: translateX(14px); }
+    60% { transform: translateX(-10px); }
+    80% { transform: translateX(10px); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.75); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -30%) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -130%) scale(1.15); opacity: 0; }
+  }
+
+  @keyframes pulseText {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- 外部5首40秒緊張配樂隨機輪播（請放入 bgm1.mp3 ~ bgm5.mp3，若只有 bgm.mp3 也會自動相容） -->
+<audio id="bgm-audio" preload="auto"></audio>
+
+<!-- 1. 開局設定畫面 -->
+<div id="setup-modal">
+  <div class="setup-box">
+    <h1>🏆 一元二次式因式分解 40秒接力賽</h1>
+
+    <div class="setup-row">
+      <div class="setup-card">
+        <label>1. 參賽組數</label>
+        <div class="btn-group" id="team-count-group">
+          <button class="select-btn" data-val="2">2 組</button>
+          <button class="select-btn" data-val="3">3 組</button>
+          <button class="select-btn active" data-val="4">4 組</button>
+          <button class="select-btn" data-val="5">5 組</button>
+          <button class="select-btn" data-val="6">6 組</button>
+        </div>
+      </div>
+
+      <div class="setup-card">
+        <label>2. 每組人數（每人出戰 2 次）</label>
+        <div class="btn-group" id="members-count-group">
+          <button class="select-btn" data-val="3">3 人</button>
+          <button class="select-btn" data-val="4">4 人</button>
+          <button class="select-btn active" data-val="5">5 人</button>
+          <button class="select-btn" data-val="6">6 人</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-row">
+      <div class="setup-card">
+        <label>3. 接力出戰順序</label>
+        <div class="btn-group" id="order-mode-group">
+          <button class="select-btn active" data-val="interleaved">各組輪流上陣（S型輪替）</button>
+          <button class="select-btn" data-val="sequential">單組全員連戰完換下組</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-pill" id="rule-summary">
+      計時規格：每組 5 人 × 2 次 ＝ <b>10 棒次</b> ｜ 每棒精準 <b>40 秒</b>（小組總作答時間 <b>400 秒</b>）＋ 換人 <b>10 秒</b>準備<br>
+      計分與晉級：答對 <b>+10 分</b>（40秒內可連續解題）、答錯 <b>−4 分</b>（最低 0 分）｜ 分數越高題目越難！
+    </div>
+
+    <div class="setup-actions">
+      <button class="rules-btn" id="open-rules-btn">📖 遊戲規則說明</button>
+      <button class="start-btn" id="start-game-btn" style="margin-top: 0;">🚀 開始接力賽！</button>
+    </div>
+  </div>
+</div>
+
+<!-- 遊戲規則說明彈窗 -->
+<div id="rules-modal">
+  <div class="rules-box">
+    <h2>📖 一元二次式因式分解 40秒接力賽｜遊戲說明</h2>
+    <div class="rules-grid">
+      <div class="rule-item">
+        <h3>1️⃣ 操作方式</h3>
+        <p>畫面最上方顯示目標<b>一元二次式</b>，下方散落 12 張一元一次式卡片。點擊選出<b>兩張</b>相乘等於題目的因式，系統會自動核對答案；點選上方答題槽可取消重選。</p>
+      </div>
+      <div class="rule-item">
+        <h3>2️⃣ 接力賽制與 40 秒限時</h3>
+        <ul>
+          <li>每組每人依序出戰 <b>2 次</b>，每次限時精準 <b>40 秒</b>。</li>
+          <li>40 秒內答對會<b>立刻跳下一題</b>，可連續解題累積高分！</li>
+          <li>時間到自動換棒，下一位上台前有 <b>10 秒防偷看準備畫面</b>。</li>
+        </ul>
+      </div>
+      <div class="rule-item">
+        <h3>3️⃣ 加扣分規則</h3>
+        <ul>
+          <li>⭕ <b>答對一題</b>：小組積分 <b>+10 分</b>。</li>
+          <li>❌ <b>嘗試錯誤</b>：每次倒扣 <b>−4 分</b>（最低扣至 0 分，不換題可繼續重選）。</li>
+        </ul>
+      </div>
+      <div class="rule-item">
+        <h3>4️⃣ 動態難度晉級</h3>
+        <ul>
+          <li>🟢 <b>0 ～ 29 分</b>：初階題（二次項係數為 1）</li>
+          <li>🟡 <b>30 ～ 69 分</b>：中階題（二次項係數不為 1）</li>
+          <li>🔴 <b>70 分以上</b>：高階魔王題（負號與提公因式，任找出一組拆解即過關）</li>
+        </ul>
+      </div>
+    </div>
+    <div style="text-align: center;">
+      <button class="start-btn" id="close-rules-btn">✔ 我了解了，返回首頁</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 10秒換人防偷看空白遮罩 -->
+<div id="handover-modal">
+  <div class="handover-box">
+    <div class="handover-subtitle" id="handover-round-info">第 1 輪出戰 ｜ 總進度 1 / 40 棒</div>
+    <div class="handover-player" id="handover-player-title">第 1 組 － 第 1 號選手</div>
+    <div class="handover-difficulty" id="handover-diff-hint">目前小組積分：0 分（初階題型：係數為 1）</div>
+    <div style="font-size: 1.3rem; color: #cbd5e1;">請選手就位，題目與 40 秒倒數即將開始...</div>
+    <div class="handover-countdown" id="handover-timer">10</div>
+    <button class="skip-handover-btn" id="skip-handover-btn">⚡ 選手已就位，立刻開始！</button>
+  </div>
+</div>
+
+<!-- 3. 暫停防偷看遮罩 -->
+<div id="pause-modal">
+  <div class="pause-box">
+    <div style="font-size: 4rem; margin-bottom: 10px;">⏸️</div>
+    <h2 style="font-size: 2.3rem; color: #38bdf8; margin: 0 0 12px;">比賽暫停中</h2>
+    <p id="pause-status-text" style="font-size: 1.3rem; color: #cbd5e1; margin-bottom: 28px;">
+      計時與背景音樂已暫停，題目已暫時隱藏
+    </p>
+    <button class="start-btn" id="resume-game-btn">▶ 繼續比賽</button>
+  </div>
+</div>
+
+<!-- 4. 確認警示彈窗（暫停 / 換下一位 / 跳出） -->
+<div id="confirm-modal">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirm-title">確認操作</div>
+    <div class="confirm-desc" id="confirm-desc">確定要執行此操作嗎？</div>
+    <div class="confirm-actions">
+      <button class="confirm-btn-cancel" id="confirm-cancel-btn">取消（返回比賽）</button>
+      <button class="confirm-btn-ok" id="confirm-ok-btn">確定執行</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. 最終頒獎台結算畫面 -->
+<div id="podium-modal">
+  <div class="setup-box">
+    <h1>🎉 全員接力完成！最終排行榜</h1>
+    <div class="podium-list" id="podium-list"></div>
+    <button class="start-btn" id="restart-all-btn">🔄 重新開始新賽局</button>
+  </div>
+</div>
+
+<!-- 頂部小組計分板 -->
+<header>
+  <div class="teams-container" id="teams-container"></div>
+  <div class="header-controls">
+    <button class="icon-btn bgm-on" id="bgm-btn" title="開啟或關閉背景音樂">🔊 音樂開</button>
+    <button class="icon-btn btn-pause" id="pause-btn" title="暫停目前比賽">⏸ 暫停</button>
+    <button class="icon-btn btn-next-player" id="next-player-btn" title="結束本棒並換下一位選手">⏭ 換下一位</button>
+    <button class="icon-btn btn-exit" id="exit-btn" title="結束並跳出至開局設定">🚪 跳出</button>
+  </div>
+</header>
+
+<!-- 主遊戲區 -->
+<main>
+  <!-- 上方：題目、40秒倒數條與答題槽 -->
+  <section class="top-arena">
+    <div class="top-main-row">
+      <div class="question-info">
+        <div class="question-meta">
+          <span id="active-player-badge" style="color: #fbbf24;">第 1 組 － 1號（第1次）</span>
+          <span class="diff-badge diff-1" id="diff-badge">初階：係數為 1</span>
+          <span id="solved-count-badge" style="color: #38bdf8;">本棒已解：0 題</span>
+        </div>
+        <div class="target-polynomial" id="target-poly">x<sup>2</sup> + 5x + 6</div>
+      </div>
+
+      <div class="slots-section">
+        <div class="factor-slot" id="slot-0">點選因式 ①</div>
+        <div class="multiply-sign">×</div>
+        <div class="factor-slot" id="slot-1">點選因式 ②</div>
+      </div>
+    </div>
+
+    <!-- 40秒精準倒數進度條 -->
+    <div class="timer-bar-wrapper">
+      <div class="timer-label" id="turn-timer-text">剩餘 40.0 秒</div>
+      <div class="timer-track">
+        <div class="timer-fill" id="turn-timer-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下方：隨機散落與傾斜選項池 -->
+  <section id="scatter-arena"></section>
+</main>
+
+<script>
+/**
+ * ==========================================
+ * 1. Web Audio API 音效與 5 首 40 秒配樂隨機輪播
+ * ==========================================
+ */
+const bgmAudio = document.getElementById('bgm-audio');
+bgmAudio.volume = 0.45;
+const BGM_TRACKS = ['bgm1.mp3', 'bgm2.mp3', 'bgm3.mp3', 'bgm4.mp3', 'bgm5.mp3'];
+let lastTrackIdx = -1;
+
+bgmAudio.addEventListener('error', () => {
+  if (!bgmAudio.src.endsWith('bgm.mp3')) {
+    bgmAudio.src = 'bgm.mp3';
+    if (sfx.bgmEnabled && state.phase === 'playing' && !state.isPaused && !state.isConfirmOpen) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+});
+
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.bgmEnabled = true;
+  }
+
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  playTone(freq, type, duration, startTime = 0, vol = 0.25) {
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + startTime);
+
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime + startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(this.ctx.currentTime + startTime);
+    osc.stop(this.ctx.currentTime + startTime + duration);
+  }
+
+  click() {
+    this.playTone(620, 'sine', 0.08, 0, 0.16);
+  }
+
+  unselect() {
+    this.playTone(390, 'sine', 0.08, 0, 0.12);
+  }
+
+  alertPop() {
+    this.playTone(480, 'triangle', 0.1, 0, 0.2);
+    this.playTone(600, 'triangle', 0.14, 0.08, 0.2);
+  }
+
+  correct() {
+    this.playTone(523.25, 'triangle', 0.12, 0, 0.32);
+    this.playTone(659.25, 'triangle', 0.14, 0.07, 0.32);
+    this.playTone(783.99, 'triangle', 0.22, 0.14, 0.32);
+  }
+
+  wrong() {
+    this.playTone(170, 'sawtooth', 0.18, 0, 0.28);
+    this.playTone(125, 'sawtooth', 0.26, 0.12, 0.28);
+  }
+
+  countdownBeep(isGo = false) {
+    if (isGo) {
+      this.playTone(880, 'triangle', 0.35, 0, 0.35);
+    } else {
+      this.playTone(520, 'sine', 0.12, 0, 0.25);
+    }
+  }
+
+  timeUp() {
+    this.playTone(440, 'sawtooth', 0.22, 0, 0.3);
+    this.playTone(330, 'sawtooth', 0.4, 0.18, 0.3);
+  }
+
+  fanfare() {
+    const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+    notes.forEach((n, idx) => {
+      this.playTone(n, 'triangle', 0.26, idx * 0.11, 0.32);
+    });
+  }
+
+  startRandom40sBGM() {
+    if (!this.bgmEnabled) return;
+    let idx = Math.floor(Math.random() * BGM_TRACKS.length);
+    if (BGM_TRACKS.length > 1 && idx === lastTrackIdx) {
+      idx = (idx + 1) % BGM_TRACKS.length;
+    }
+    lastTrackIdx = idx;
+
+    bgmAudio.pause();
+    bgmAudio.src = BGM_TRACKS[idx];
+    bgmAudio.currentTime = 0;
+    bgmAudio.play().catch(() => {});
+  }
+
+  pauseBGM() {
+    bgmAudio.pause();
+  }
+
+  resumeBGM() {
+    if (this.bgmEnabled && state.phase === 'playing' && !state.isPaused && !state.isConfirmOpen) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
+  toggleBGM() {
+    this.bgmEnabled = !this.bgmEnabled;
+    if (this.bgmEnabled) {
+      this.resumeBGM();
+    } else {
+      bgmAudio.pause();
+    }
+    return this.bgmEnabled;
+  }
+}
+
+const sfx = new SoundFX();
+
+/**
+ * ==========================================
+ * 2. 彩色碎紙花粒子特效 (Canvas)
+ * ==========================================
+ */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  if (state.currentQuestion && state.phase === 'playing') {
+    generateScatterLayout();
+    renderScatterCards();
+  }
+});
+resizeCanvas();
+
+function spawnConfetti(x, y, count = 65) {
+  const colors = ['#22c55e', '#38bdf8', '#f59e0b', '#f43f5e', '#a855f7', '#fde047'];
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 4 + Math.random() * 10;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 4,
+      size: 6 + Math.random() * 8,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      rotation: Math.random() * 360,
+      vRot: (Math.random() - 0.5) * 15
+    });
+  }
+}
+
+function updateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.35;
+    p.rotation += p.vRot;
+    p.alpha -= 0.018;
+
+    if (p.alpha <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rotation * Math.PI) / 180);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+    ctx.restore();
+  }
+  requestAnimationFrame(updateParticles);
+}
+updateParticles();
+
+/**
+ * ==========================================
+ * 3. 不重疊隨機散落 + 傾斜擺放演算法
+ * ==========================================
+ */
+function getRotatedBoundingBox(w, h, angleDeg) {
+  const rad = Math.abs(angleDeg) * (Math.PI / 180);
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return {
+    bw: w * cos + h * sin,
+    bh: w * sin + h * cos
+  };
+}
+
+function generateScatterLayout() {
+  const arena = document.getElementById('scatter-arena');
+  const rect = arena.getBoundingClientRect();
+  const arenaW = rect.width || window.innerWidth - 40;
+  const arenaH = rect.height || window.innerHeight - 230;
+
+  const count = state.shuffledOptions.length;
+  const cols = arenaW >= 900 ? 4 : 3;
+  const rows = Math.ceil(count / cols);
+
+  const cellW = arenaW / cols;
+  const cellH = arenaH / rows;
+
+  const cardW = Math.min(220, Math.max(135, cellW * 0.72));
+  const cardH = Math.min(78, Math.max(54, cellH * 0.62));
+  const fontSize = Math.min(30, Math.max(19, Math.floor(cardW * 0.145)));
+
+  const cellIndices = shuffle(Array.from({ length: cols * rows }, (_, i) => i));
+  const placedBoxes = [];
+  const layouts = [];
+  const safeGap = 10;
+
+  for (let i = 0; i < count; i++) {
+    const cellIdx = cellIndices[i];
+    const r = Math.floor(cellIdx / cols);
+    const c = cellIdx % cols;
+
+    const cellMinX = c * cellW;
+    const cellMinY = r * cellH;
+
+    let bestLayout = null;
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const angle = (Math.random() * 36 - 18).toFixed(1);
+      const { bw, bh } = getRotatedBoundingBox(cardW, cardH, parseFloat(angle));
+
+      const minCenterX = Math.max(bw / 2 + 8, cellMinX + bw / 2 + 4);
+      const maxCenterX = Math.min(arenaW - bw / 2 - 8, cellMinX + cellW - bw / 2 - 4);
+      const minCenterY = Math.max(bh / 2 + 8, cellMinY + bh / 2 + 4);
+      const maxCenterY = Math.min(arenaH - bh / 2 - 8, cellMinY + cellH - bh / 2 - 4);
+
+      const cx = maxCenterX > minCenterX
+        ? minCenterX + Math.random() * (maxCenterX - minCenterX)
+        : cellMinX + cellW / 2;
+      const cy = maxCenterY > minCenterY
+        ? minCenterY + Math.random() * (maxCenterY - minCenterY)
+        : cellMinY + cellH / 2;
+
+      const box = {
+        left: cx - bw / 2 - safeGap / 2,
+        right: cx + bw / 2 + safeGap / 2,
+        top: cy - bh / 2 - safeGap / 2,
+        bottom: cy + bh / 2 + safeGap / 2
+      };
+
+      const hasOverlap = placedBoxes.some(other =>
+        !(box.right < other.left ||
+          box.left > other.right ||
+          box.bottom < other.top ||
+          box.top > other.bottom)
+      );
+
+      if (!hasOverlap || attempt === 39) {
+        if (attempt === 39 && hasOverlap) {
+          const fallbackAngle = (Math.random() * 10 - 5).toFixed(1);
+          const fbBox = getRotatedBoundingBox(cardW, cardH, parseFloat(fallbackAngle));
+          const fcx = cellMinX + cellW / 2;
+          const fcy = cellMinY + cellH / 2;
+          placedBoxes.push({
+            left: fcx - fbBox.bw / 2,
+            right: fcx + fbBox.bw / 2,
+            top: fcy - fbBox.bh / 2,
+            bottom: fcy + fbBox.bh / 2
+          });
+          bestLayout = {
+            left: fcx - cardW / 2,
+            top: fcy - cardH / 2,
+            width: cardW,
+            height: cardH,
+            angle: fallbackAngle,
+            fontSize
+          };
+        } else {
+          placedBoxes.push(box);
+          bestLayout = {
+            left: cx - cardW / 2,
+            top: cy - cardH / 2,
+            width: cardW,
+            height: cardH,
+            angle,
+            fontSize
+          };
+        }
+        break;
+      }
+    }
+
+    layouts.push(bestLayout);
+  }
+
+  state.cardLayouts = layouts;
+}
+
+/**
+ * ==========================================
+ * 4. 接力賽制、確認警示彈窗與 40 秒精準計時器
+ * ==========================================
+ */
+const TURN_SECONDS = 40;
+const HANDOVER_SECONDS = 10;
+
+let state = {
+  teamCount: 4,
+  membersPerTeam: 5,
+  orderMode: 'interleaved',
+  teams: [],
+  schedule: [],
+  scheduleIdx: 0,
+  phase: 'setup', // 'setup' | 'handover' | 'playing' | 'podium'
+  isPaused: false,
+  isConfirmOpen: false,
+  pendingConfirmAction: null,
+  handoverRemain: HANDOVER_SECONDS,
+  turnRemainMs: TURN_SECONDS * 1000,
+  lastTickTime: 0,
+  timerFrameId: null,
+  usedQuestionIds: new Set(),
+  currentQuestion: null,
+  shuffledOptions: [],
+  selectedCards: [],
+  cardLayouts: [],
+  solvedInThisTurn: 0,
+  isChecking: false
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof QUESTION_BANK === 'undefined' || !Array.isArray(QUESTION_BANK)) {
+    alert('找不到題庫檔案 questions.js！請確認 questions.js 與此 HTML 檔案放在同一個資料夾內。');
+  }
+  updateRuleSummary();
+});
+
+function updateRuleSummary() {
+  const turnsPerTeam = state.membersPerTeam * 2;
+  const totalSecPerTeam = turnsPerTeam * TURN_SECONDS;
+  document.getElementById('rule-summary').innerHTML = `
+    計時規格：每組 <b>${state.membersPerTeam} 人</b> × 2 次 ＝ <b>${turnsPerTeam} 棒次</b> ｜ 每棒精準 <b>${TURN_SECONDS} 秒</b>（小組總作答時間 <b>${totalSecPerTeam} 秒</b>）＋ 換人 <b>${HANDOVER_SECONDS} 秒</b>準備<br>
+    計分與晉級：答對 <b>+10 分</b>（40秒內可連續解題）、答錯 <b>−4 分</b>（最低 0 分）｜ 分數越高題目越難！
+  `;
+}
+
+// 通用確認警示彈窗控制（開啟時自動凍結計時與背景音樂，避免誤觸）
+function openConfirmDialog({ icon, title, desc, okText, isDanger = false, onConfirm }) {
+  if (state.phase === 'setup' || state.phase === 'podium') return;
+  sfx.alertPop();
+
+  state.isConfirmOpen = true;
+  state.pendingConfirmAction = onConfirm;
+  sfx.pauseBGM();
+
+  document.getElementById('confirm-icon').textContent = icon;
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-desc').innerHTML = desc;
+
+  const okBtn = document.getElementById('confirm-ok-btn');
+  okBtn.textContent = okText;
+  okBtn.className = isDanger ? 'confirm-btn-ok danger' : 'confirm-btn-ok';
+
+  document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeConfirmDialog(resumeClock = true) {
+  document.getElementById('confirm-modal').style.display = 'none';
+  state.isConfirmOpen = false;
+  state.pendingConfirmAction = null;
+  if (resumeClock && !state.isPaused) {
+    state.lastTickTime = performance.now();
+    sfx.resumeBGM();
+  }
+}
+
+document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+  sfx.unselect();
+  closeConfirmDialog(true);
+});
+
+document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+  const action = state.pendingConfirmAction;
+  closeConfirmDialog(false);
+  if (typeof action === 'function') {
+    action();
+  }
+});
+
+// 開局按鈕監聽
+document.querySelectorAll('#team-count-group .select-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#team-count-group .select-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.teamCount = parseInt(btn.dataset.val, 10);
+    updateRuleSummary();
+  });
+});
+
+document.querySelectorAll('#members-count-group .select-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#members-count-group .select-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.membersPerTeam = parseInt(btn.dataset.val, 10);
+    updateRuleSummary();
+  });
+});
+
+document.querySelectorAll('#order-mode-group .select-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#order-mode-group .select-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.orderMode = btn.dataset.val;
+  });
+});
+
+
+document.getElementById('open-rules-btn').addEventListener('click', () => {
+  sfx.click();
+  document.getElementById('rules-modal').style.display = 'flex';
+});
+
+document.getElementById('close-rules-btn').addEventListener('click', () => {
+  sfx.click();
+  document.getElementById('rules-modal').style.display = 'none';
+});
+
+document.getElementById('start-game-btn').addEventListener('click', () => {
+  sfx.init();
+  startTournament();
+});
+
+document.getElementById('restart-all-btn').addEventListener('click', () => {
+  document.getElementById('podium-modal').style.display = 'none';
+  document.getElementById('setup-modal').style.display = 'flex';
+});
+
+document.getElementById('skip-handover-btn').addEventListener('click', () => {
+  if (state.phase === 'handover' && !state.isPaused && !state.isConfirmOpen) {
+    beginPlayerTurn();
+  }
+});
+
+document.getElementById('bgm-btn').addEventListener('click', (e) => {
+  const isPlaying = sfx.toggleBGM();
+  e.target.textContent = isPlaying ? '🔊 音樂開' : '🔇 音樂關';
+  e.target.classList.toggle('bgm-on', isPlaying);
+});
+
+// 1. 暫停按鈕（附確認警示）
+document.getElementById('pause-btn').addEventListener('click', () => {
+  if (state.phase !== 'playing' && state.phase !== 'handover') return;
+  if (state.isPaused) {
+    resumeFromPause();
+    return;
+  }
+
+  openConfirmDialog({
+    icon: '⏸️',
+    title: '確定要暫停比賽嗎？',
+    desc: '暫停期間將停止倒數計時與背景音樂，<br>並自動遮蔽目前題目畫面以維持競賽公平。',
+    okText: '確定暫停',
+    isDanger: false,
+    onConfirm: () => {
+      state.isPaused = true;
+      sfx.pauseBGM();
+      const pauseBtn = document.getElementById('pause-btn');
+      pauseBtn.textContent = '▶ 繼續';
+      pauseBtn.style.borderColor = '#22c55e';
+      pauseBtn.style.color = '#86efac';
+
+      const turn = state.schedule[state.scheduleIdx];
+      const team = state.teams[turn.teamIdx];
+      const remainText = state.phase === 'playing'
+        ? `（${team.name} 第 ${turn.memberNum} 號選手，剩餘 ${(state.turnRemainMs / 1000).toFixed(1)} 秒）`
+        : `（換人準備倒數中）`;
+      document.getElementById('pause-status-text').textContent = `計時與背景音樂已暫停${remainText}`;
+      document.getElementById('pause-modal').style.display = 'flex';
+    }
+  });
+});
+
+function resumeFromPause() {
+  state.isPaused = false;
+  state.lastTickTime = performance.now();
+  document.getElementById('pause-modal').style.display = 'none';
+
+  const pauseBtn = document.getElementById('pause-btn');
+  pauseBtn.textContent = '⏸ 暫停';
+  pauseBtn.style.borderColor = '#38bdf8';
+  pauseBtn.style.color = '#7dd3fc';
+
+  sfx.resumeBGM();
+}
+
+document.getElementById('resume-game-btn').addEventListener('click', () => {
+  sfx.click();
+  resumeFromPause();
+});
+
+// 2. 換下一位按鈕（附確認警示）
+document.getElementById('next-player-btn').addEventListener('click', () => {
+  if (state.phase !== 'playing' && state.phase !== 'handover') return;
+
+  const turn = state.schedule[state.scheduleIdx];
+  const currentTeam = state.teams[turn.teamIdx];
+  const nextTurn = state.schedule[state.scheduleIdx + 1];
+  const nextInfo = nextTurn
+    ? `<b>${state.teams[nextTurn.teamIdx].name} － 第 ${nextTurn.memberNum} 號選手</b>`
+    : `<b>最終成績結算頒獎台</b>`;
+
+  openConfirmDialog({
+    icon: '⏭️',
+    title: '確定要直接換下一位嗎？',
+    desc: `將提早結束目前 <b>${currentTeam.name}（${turn.memberNum}號）</b> 的回合，<br>並切換至 ${nextInfo}。`,
+    okText: '確定換下一位',
+    isDanger: false,
+    onConfirm: () => {
+      // 若在實戰中提早跳過，將該棒剩餘未用完的秒數一併從小組總秒數扣除，維持總時數一致
+      if (state.phase === 'playing') {
+        const unusedSec = Math.max(0, state.turnRemainMs / 1000);
+        currentTeam.remainTotalSec = Math.max(0, currentTeam.remainTotalSec - unusedSec);
+      }
+      sfx.timeUp();
+      sfx.pauseBGM();
+      state.isPaused = false;
+      document.getElementById('pause-modal').style.display = 'none';
+      state.scheduleIdx += 1;
+      enterHandoverPhase();
+    }
+  });
+});
+
+// 3. 跳出按鈕（附紅色警告確認警示）
+document.getElementById('exit-btn').addEventListener('click', () => {
+  if (state.phase === 'setup') return;
+
+  openConfirmDialog({
+    icon: '🚨',
+    title: '確定要跳出目前比賽嗎？',
+    desc: '跳出後將<b>放棄本場所有小組積分與接力進度</b>，<br>並返回開局設定畫面。此動作無法復原！',
+    okText: '確定跳出賽局',
+    isDanger: true,
+    onConfirm: () => {
+      stopMasterLoop();
+      sfx.pauseBGM();
+      state.phase = 'setup';
+      state.isPaused = false;
+      document.getElementById('pause-modal').style.display = 'none';
+      document.getElementById('handover-modal').style.display = 'none';
+      document.getElementById('podium-modal').style.display = 'none';
+      document.getElementById('setup-modal').style.display = 'flex';
+    }
+  });
+});
+
+[0, 1].forEach(slotIdx => {
+  document.getElementById(`slot-${slotIdx}`).addEventListener('click', () => {
+    if (state.isChecking || state.phase !== 'playing' || state.isPaused || state.isConfirmOpen) return;
+    if (state.selectedCards[slotIdx]) {
+      sfx.unselect();
+      state.selectedCards.splice(slotIdx, 1);
+      renderSlots();
+      renderScatterCards();
+    }
+  });
+});
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getDifficultyByScore(score) {
+  if (score < 30) {
+    return {
+      category: 'theme1',
+      label: '初階：係數為 1',
+      badgeClass: 'diff-1',
+      desc: '初階題型（係數為 1）'
+    };
+  } else if (score < 70) {
+    return {
+      category: 'theme2',
+      label: '中階：係數不為 1',
+      badgeClass: 'diff-2',
+      desc: '中階題型（係數不為 1）'
+    };
+  } else {
+    return {
+      category: 'theme3',
+      label: '高階魔王：負號與公因式',
+      badgeClass: 'diff-3',
+      desc: '高階魔王題（負號與提公因式）'
+    };
+  }
+}
+
+function drawQuestionForTeam(teamScore) {
+  const diff = getDifficultyByScore(teamScore);
+  let pool = QUESTION_BANK.filter(q => q.category === diff.category && !state.usedQuestionIds.has(q.id));
+
+  if (pool.length === 0) {
+    QUESTION_BANK.filter(q => q.category === diff.category).forEach(q => state.usedQuestionIds.delete(q.id));
+    pool = QUESTION_BANK.filter(q => q.category === diff.category);
+  }
+
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  state.usedQuestionIds.add(chosen.id);
+  return { question: chosen, diff };
+}
+
+function buildSchedule() {
+  const schedule = [];
+  if (state.orderMode === 'interleaved') {
+    for (let round = 1; round <= 2; round++) {
+      for (let member = 1; member <= state.membersPerTeam; member++) {
+        for (let t = 0; t < state.teamCount; t++) {
+          schedule.push({ teamIdx: t, memberNum: member, roundNum: round });
+        }
+      }
+    }
+  } else {
+    for (let t = 0; t < state.teamCount; t++) {
+      for (let round = 1; round <= 2; round++) {
+        for (let member = 1; member <= state.membersPerTeam; member++) {
+          schedule.push({ teamIdx: t, memberNum: member, roundNum: round });
+        }
+      }
+    }
+  }
+  return schedule;
+}
+
+function startTournament() {
+  document.getElementById('setup-modal').style.display = 'none';
+  document.getElementById('podium-modal').style.display = 'none';
+  document.getElementById('pause-modal').style.display = 'none';
+  document.getElementById('confirm-modal').style.display = 'none';
+
+  const totalSecPerTeam = state.membersPerTeam * 2 * TURN_SECONDS;
+  state.teams = Array.from({ length: state.teamCount }, (_, i) => ({
+    name: `第 ${i + 1} 組`,
+    score: 0,
+    remainTotalSec: totalSecPerTeam,
+    solvedTotal: 0
+  }));
+
+  state.schedule = buildSchedule();
+  state.scheduleIdx = 0;
+  state.usedQuestionIds.clear();
+  state.isPaused = false;
+  state.isConfirmOpen = false;
+
+  const pauseBtn = document.getElementById('pause-btn');
+  pauseBtn.textContent = '⏸ 暫停';
+  pauseBtn.style.borderColor = '#38bdf8';
+  pauseBtn.style.color = '#7dd3fc';
+
+  renderTeams();
+  enterHandoverPhase();
+  startMasterLoop();
+}
+
+function renderTeams() {
+  const container = document.getElementById('teams-container');
+  container.innerHTML = '';
+  const currentTurn = state.schedule[state.scheduleIdx];
+  const activeTeamIdx = currentTurn ? currentTurn.teamIdx : -1;
+
+  state.teams.forEach((team, idx) => {
+    const card = document.createElement('div');
+    card.className = `team-card ${idx === activeTeamIdx ? 'active' : ''}`;
+    const displaySec = Math.max(0, Math.ceil(team.remainTotalSec));
+    card.innerHTML = `
+      <div class="team-header-row">
+        <span>${team.name}</span>
+        <span>⏱ ${displaySec}s</span>
+      </div>
+      <div class="team-score">${team.score} 分</div>
+      <div class="team-sub-info">累計解題：${team.solvedTotal} 題</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function enterHandoverPhase() {
+  if (state.scheduleIdx >= state.schedule.length) {
+    finishTournament();
+    return;
+  }
+
+  sfx.pauseBGM();
+  state.phase = 'handover';
+  state.handoverRemain = HANDOVER_SECONDS;
+  state.lastHandoverBeep = -1;
+
+  const turn = state.schedule[state.scheduleIdx];
+  const team = state.teams[turn.teamIdx];
+  const diff = getDifficultyByScore(team.score);
+
+  document.getElementById('handover-round-info').textContent =
+    `第 ${turn.roundNum} 輪出戰 ｜ 總進度 ${state.scheduleIdx + 1} / ${state.schedule.length} 棒`;
+  document.getElementById('handover-player-title').textContent =
+    `${team.name} － 第 ${turn.memberNum} 號選手`;
+  document.getElementById('handover-diff-hint').textContent =
+    `小組目前積分：${team.score} 分 ➔ 將進入【${diff.desc}】`;
+  document.getElementById('handover-timer').textContent = HANDOVER_SECONDS;
+
+  document.getElementById('scatter-arena').innerHTML = '';
+  document.getElementById('handover-modal').style.display = 'flex';
+  renderTeams();
+}
+
+function beginPlayerTurn() {
+  document.getElementById('handover-modal').style.display = 'none';
+  state.phase = 'playing';
+  state.turnRemainMs = TURN_SECONDS * 1000;
+  state.solvedInThisTurn = 0;
+
+  const turn = state.schedule[state.scheduleIdx];
+  const team = state.teams[turn.teamIdx];
+  document.getElementById('active-player-badge').textContent =
+    `${team.name} － ${turn.memberNum}號（第${turn.roundNum}次）`;
+  document.getElementById('solved-count-badge').textContent = `本棒已解：0 題`;
+
+  sfx.countdownBeep(true);
+  sfx.startRandom40sBGM();
+  loadNextQuestionForPlayer();
+}
+
+function loadNextQuestionForPlayer() {
+  const turn = state.schedule[state.scheduleIdx];
+  const team = state.teams[turn.teamIdx];
+  const { question, diff } = drawQuestionForTeam(team.score);
+
+  state.currentQuestion = question;
+  state.shuffledOptions = shuffle(question.options);
+  state.selectedCards = [];
+  state.isChecking = false;
+
+  const diffBadge = document.getElementById('diff-badge');
+  diffBadge.textContent = diff.label;
+  diffBadge.className = `diff-badge ${diff.badgeClass}`;
+
+  document.getElementById('target-poly').innerHTML = question.html;
+  renderSlots();
+
+  requestAnimationFrame(() => {
+    generateScatterLayout();
+    renderScatterCards();
+  });
+}
+
+function renderSlots() {
+  [0, 1].forEach(slotIdx => {
+    const slotEl = document.getElementById(`slot-${slotIdx}`);
+    slotEl.className = 'factor-slot';
+    if (state.selectedCards[slotIdx]) {
+      slotEl.classList.add('filled');
+      slotEl.textContent = `(${state.selectedCards[slotIdx].text})`;
+    } else {
+      slotEl.textContent = slotIdx === 0 ? '點選因式 ①' : '點選因式 ②';
+    }
+  });
+}
+
+function renderScatterCards() {
+  const arena = document.getElementById('scatter-arena');
+  arena.innerHTML = '';
+
+  state.shuffledOptions.forEach((optText, idx) => {
+    const layout = state.cardLayouts[idx];
+    if (!layout) return;
+
+    const card = document.createElement('div');
+    const isSelected = state.selectedCards.some(c => c.index === idx);
+    card.className = `scatter-card ${isSelected ? 'selected' : ''}`;
+    card.textContent = `(${optText})`;
+
+    card.style.left = `${layout.left}px`;
+    card.style.top = `${layout.top}px`;
+    card.style.width = `${layout.width}px`;
+    card.style.height = `${layout.height}px`;
+    card.style.fontSize = `${layout.fontSize}px`;
+
+    if (isSelected) {
+      card.style.transform = `rotate(0deg) scale(1.12)`;
+    } else {
+      card.style.transform = `rotate(${layout.angle}deg) scale(1)`;
+    }
+
+    card.addEventListener('click', () => handleOptionClick(idx, optText));
+    arena.appendChild(card);
+  });
+}
+
+function handleOptionClick(idx, text) {
+  if (state.isChecking || state.phase !== 'playing' || state.isPaused || state.isConfirmOpen) return;
+
+  const existingPos = state.selectedCards.findIndex(c => c.index === idx);
+  if (existingPos !== -1) {
+    sfx.unselect();
+    state.selectedCards.splice(existingPos, 1);
+    renderSlots();
+    renderScatterCards();
+    return;
+  }
+
+  if (state.selectedCards.length < 2) {
+    sfx.click();
+    state.selectedCards.push({ index: idx, text });
+    renderSlots();
+    renderScatterCards();
+
+    if (state.selectedCards.length === 2) {
+      checkAnswer();
+    }
+  }
+}
+
+function showFloatingText(text, color) {
+  const el = document.createElement('div');
+  el.className = 'floating-feedback';
+  el.textContent = text;
+  el.style.color = color;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+function checkAnswer() {
+  state.isChecking = true;
+  const q = state.currentQuestion;
+  const [a, b] = [state.selectedCards[0].text, state.selectedCards[1].text];
+
+  const isCorrect = q.validPairs.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+
+  const slot0 = document.getElementById('slot-0');
+  const slot1 = document.getElementById('slot-1');
+  const turn = state.schedule[state.scheduleIdx];
+  const team = state.teams[turn.teamIdx];
+
+  if (isCorrect) {
+    sfx.correct();
+    team.score += 10;
+    team.solvedTotal += 1;
+    state.solvedInThisTurn += 1;
+
+    document.getElementById('solved-count-badge').textContent = `本棒已解：${state.solvedInThisTurn} 題`;
+    renderTeams();
+
+    slot0.classList.add('correct-flash');
+    slot1.classList.add('correct-flash');
+
+    const rect = slot0.getBoundingClientRect();
+    spawnConfetti(rect.left + rect.width, rect.top + 38, 65);
+    showFloatingText('⭕ 答對！+10 分', '#22c55e');
+
+    setTimeout(() => {
+      if (state.phase === 'playing') {
+        loadNextQuestionForPlayer();
+      }
+    }, 450);
+
+  } else {
+    sfx.wrong();
+    if (navigator.vibrate) navigator.vibrate(200);
+
+    team.score = Math.max(0, team.score - 4);
+    renderTeams();
+
+    slot0.classList.add('wrong-flash');
+    slot1.classList.add('wrong-flash');
+    showFloatingText('❌ 錯誤！−4 分', '#ef4444');
+
+    setTimeout(() => {
+      if (state.phase === 'playing') {
+        state.selectedCards = [];
+        state.isChecking = false;
+        renderSlots();
+        renderScatterCards();
+      }
+    }, 550);
+  }
+}
+
+function startMasterLoop() {
+  stopMasterLoop();
+  state.lastTickTime = performance.now();
+
+  function tick(now) {
+    const dt = (now - state.lastTickTime) / 1000;
+    state.lastTickTime = now;
+
+    if (!state.isPaused && !state.isConfirmOpen) {
+      if (state.phase === 'handover') {
+        state.handoverRemain -= dt;
+        const ceilSec = Math.max(0, Math.ceil(state.handoverRemain));
+        document.getElementById('handover-timer').textContent = ceilSec;
+
+        if (ceilSec <= 3 && ceilSec >= 1 && ceilSec !== state.lastHandoverBeep) {
+          state.lastHandoverBeep = ceilSec;
+          sfx.countdownBeep(false);
+        }
+
+        if (state.handoverRemain <= 0) {
+          beginPlayerTurn();
+        }
+      } else if (state.phase === 'playing') {
+        state.turnRemainMs -= dt * 1000;
+        const turn = state.schedule[state.scheduleIdx];
+        const team = state.teams[turn.teamIdx];
+        team.remainTotalSec = Math.max(0, team.remainTotalSec - dt);
+
+        const remainSec = Math.max(0, state.turnRemainMs / 1000);
+        const timerText = document.getElementById('turn-timer-text');
+        const timerFill = document.getElementById('turn-timer-fill');
+
+        timerText.textContent = `剩餘 ${remainSec.toFixed(1)} 秒`;
+        timerFill.style.width = `${(remainSec / TURN_SECONDS) * 100}%`;
+
+        if (remainSec <= 8) {
+          timerText.classList.add('urgent');
+          timerFill.classList.add('urgent');
+        } else {
+          timerText.classList.remove('urgent');
+          timerFill.classList.remove('urgent');
+        }
+
+        const currentCeilTotal = Math.ceil(team.remainTotalSec);
+        if (currentCeilTotal !== state.lastRenderedTeamSec) {
+          state.lastRenderedTeamSec = currentCeilTotal;
+          renderTeams();
+        }
+
+        if (state.turnRemainMs <= 0) {
+          sfx.timeUp();
+          sfx.pauseBGM();
+          state.scheduleIdx += 1;
+          enterHandoverPhase();
+        }
+      }
+    }
+
+    state.timerFrameId = requestAnimationFrame(tick);
+  }
+
+  state.timerFrameId = requestAnimationFrame(tick);
+}
+
+function stopMasterLoop() {
+  if (state.timerFrameId) {
+    cancelAnimationFrame(state.timerFrameId);
+    state.timerFrameId = null;
+  }
+}
+
+function finishTournament() {
+  stopMasterLoop();
+  sfx.pauseBGM();
+  sfx.fanfare();
+  state.phase = 'podium';
+
+  spawnConfetti(window.innerWidth * 0.3, window.innerHeight * 0.3, 90);
+  spawnConfetti(window.innerWidth * 0.7, window.innerHeight * 0.3, 90);
+
+  const ranked = [...state.teams].sort((a, b) => b.score - a.score || b.solvedTotal - a.solvedTotal);
+  const medals = ['🥇 第 1 名', '🥈 第 2 名', '🥉 第 3 名', '🏅 第 4 名', '🏅 第 5 名', '🏅 第 6 名'];
+
+  const listEl = document.getElementById('podium-list');
+  listEl.innerHTML = '';
+  ranked.forEach((team, idx) => {
+    const item = document.createElement('div');
+    item.className = `podium-item ${idx === 0 ? 'rank-1' : ''}`;
+    item.innerHTML = `
+      <span>${medals[idx] || `第 ${idx + 1} 名`} － ${team.name}</span>
+      <span>${team.score} 分（共解出 ${team.solvedTotal} 題）</span>
+    `;
+    listEl.appendChild(item);
+  });
+
+  document.getElementById('podium-modal').style.display = 'flex';
+}
+</script>
+</body>
+</html>
