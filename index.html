@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>一元二次式因式分解挑戰賽（雙模式＋雲端英雄榜）</title>
-<!-- 載入外部 150 題無重複題庫 -->
+<!-- 載入外部 200 題無重複題庫 -->
 <script src="questions.js"></script>
 <style>
   :root {
@@ -635,18 +635,19 @@
     font-size: 0.6em;
   }
 
-  /* 答題槽 */
+  /* 答題槽與放棄換題按鈕 */
   .slots-section {
-    flex: 1;
+    flex: 1.15;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    min-width: 310px;
+    min-width: 340px;
+    flex-wrap: wrap;
   }
 
   .factor-slot {
-    width: clamp(145px, 18vw, 225px);
+    width: clamp(140px, 16vw, 210px);
     height: 76px;
     background: rgba(15, 23, 42, 0.85);
     border: 3px dashed #64748b;
@@ -654,7 +655,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
     font-weight: 900;
     color: #94a3b8;
     cursor: pointer;
@@ -683,9 +684,35 @@
   }
 
   .multiply-sign {
-    font-size: 2.1rem;
+    font-size: 2rem;
     font-weight: bold;
     color: var(--text-muted);
+  }
+
+  .giveup-btn {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 2px solid #ef4444;
+    border-radius: 14px;
+    padding: 12px 16px;
+    height: 76px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.25;
+    transition: all 0.15s;
+  }
+
+  .giveup-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+  }
+
+  .giveup-btn:active {
+    transform: scale(0.95);
   }
 
   /* 倒數進度條 */
@@ -856,6 +883,62 @@
     100% { transform: translate(-50%, -130%) scale(1.15); opacity: 0; }
   }
 
+
+  /* 放棄換題時隨機奔跑動物特效 */
+  .running-animal-container {
+    position: fixed;
+    bottom: 18%;
+    right: -350px;
+    z-index: 85;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: animalDashAcross 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .running-animal-emoji {
+    font-size: 6.2rem;
+    line-height: 1;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+    animation: animalBounce 0.28s infinite alternate ease-in-out;
+  }
+
+  .running-animal-bubble {
+    background: rgba(15, 23, 42, 0.94);
+    border: 3px solid #fbbf24;
+    color: #fde047;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  }
+
+  @keyframes animalDashAcross {
+    0% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    15% {
+      transform: translateX(-28vw);
+    }
+    75% {
+      transform: translateX(-78vw);
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(-135vw);
+      opacity: 0;
+    }
+  }
+
+  @keyframes animalBounce {
+    from { transform: translateY(0) rotate(-4deg); }
+    to { transform: translateY(-18px) rotate(6deg); }
+  }
+
   @keyframes pulseText {
     from { transform: scale(1); }
     to { transform: scale(1.08); }
@@ -879,7 +962,7 @@
 
     <!-- 模式切換 -->
     <div class="mode-tabs">
-      <button class="mode-tab active" data-mode="team">🏆 團體接力賽（40秒/人）</button>
+      <button class="mode-tab active" data-mode="team">🏆 團體接力賽（限時接力）</button>
       <button class="mode-tab" data-mode="solo">👤 單人挑戰賽（Google試算表排行）</button>
     </div>
 
@@ -910,7 +993,19 @@
 
       <div class="setup-row">
         <div class="setup-card">
-          <label>3. 接力出戰順序</label>
+          <label>3. 每一次答題秒數（30～60 秒）</label>
+          <div class="btn-group" id="team-duration-group">
+            <button class="select-btn" data-val="30">30 秒</button>
+            <button class="select-btn" data-val="35">35 秒</button>
+            <button class="select-btn active" data-val="40">40 秒</button>
+            <button class="select-btn" data-val="45">45 秒</button>
+            <button class="select-btn" data-val="50">50 秒</button>
+            <button class="select-btn" data-val="60">60 秒</button>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <label>4. 接力出戰順序</label>
           <div class="btn-group" id="order-mode-group">
             <button class="select-btn active" data-val="interleaved">各組輪流上陣（S型輪替）</button>
             <button class="select-btn" data-val="sequential">單組全員連戰完換下組</button>
@@ -932,19 +1027,20 @@
 
       <div class="setup-row">
         <div class="setup-card">
-          <label>2. 選擇挑戰總秒數</label>
+          <label>2. 每一次答題總秒數（預設 30～60 秒）</label>
           <div class="btn-group" id="solo-duration-group">
-            <button class="select-btn" data-val="40">40 秒衝刺</button>
-            <button class="select-btn active" data-val="60">60 秒標準</button>
-            <button class="select-btn" data-val="90">90 秒耐力</button>
-            <button class="select-btn" data-val="120">120 秒極限</button>
+            <button class="select-btn" data-val="30">30 秒</button>
+            <button class="select-btn" data-val="40">40 秒</button>
+            <button class="select-btn" data-val="50">50 秒</button>
+            <button class="select-btn active" data-val="60">60 秒</button>
+            <button class="select-btn" data-val="90">90 秒</button>
           </div>
         </div>
       </div>
 
       <div class="summary-pill">
-        單人挑戰規則：時間內答對 <b>+10 分</b>並立即換下一題、答錯 <b>−4 分</b>（最低 0 分）；分數越高題目越難！<br>
-        時間結束後將<b>自動上傳姓名與最高分至 Google 試算表</b>，角逐全班 Top 10 英雄榜！
+        單人挑戰規則：時間內答對 <b>+10 分</b>並立即換下一題、答錯 <b>−4 分</b>（最低 0 分）；<b>每答對 2 題自動提升一級難度</b>！<br>
+        遇卡關可按「🏳️ 放棄換題」同難度換新題；時間結束自動上傳成績至 <b>Google 試算表</b>！
       </div>
     </div>
 
@@ -961,8 +1057,8 @@
     <h2>📖 一元二次式因式分解挑戰賽｜遊戲說明</h2>
     <div class="rules-grid">
       <div class="rule-item">
-        <h3>1️⃣ 操作方式</h3>
-        <p>畫面最上方顯示目標<b>一元二次式</b>，下方散落 12 張一元一次式卡片。點擊選出<b>兩張</b>相乘等於題目的因式，系統會自動核對答案；點選上方答題槽可取消重選。</p>
+        <h3>1️⃣ 操作與放棄換題</h3>
+        <p>選出<b>兩張</b>相乘等於上方多項式的因式卡片自動核對；若遇到卡關題目，可點擊右側<b>「🏳️ 放棄換題」</b>直接更換同難度新題目（不扣分且維持原難度層級）。</p>
       </div>
       <div class="rule-item">
         <h3>2️⃣ 雙模式賽制說明</h3>
@@ -979,11 +1075,11 @@
         </ul>
       </div>
       <div class="rule-item">
-        <h3>4️⃣ 動態難度晉級</h3>
+        <h3>4️⃣ 每 2 題晉級難度機制</h3>
         <ul>
-          <li>🟢 <b>0 ～ 29 分</b>：初階題（二次項係數為 1）</li>
-          <li>🟡 <b>30 ～ 69 分</b>：中階題（二次項係數不為 1）</li>
-          <li>🔴 <b>70 分以上</b>：高階魔王題（負號與提公因式，任找出一組拆解即過關）</li>
+          <li>🟢 <b>第 1～2 題（初階）</b>：二次項係數為 1，一次項為正（基礎題庫 100 題）</li>
+          <li>🟡 <b>第 3～4 題（中階）</b>：二次項係數不為 1（50 題）</li>
+          <li>🔴 <b>第 5 題起（高階魔王）</b>：負號與提公因式（50 題，任找出一組拆解即過關）</li>
         </ul>
       </div>
     </div>
@@ -993,7 +1089,7 @@
   </div>
 </div>
 
-<!-- 雲端英雄榜彈窗（首頁查看用） -->
+<!-- 雲端英雄榜彈窗 -->
 <div id="leaderboard-modal">
   <div class="setup-box" style="max-width: 680px;">
     <h1>🏆 單人挑戰賽｜雲端 Top 10 英雄榜</h1>
@@ -1011,8 +1107,8 @@
   <div class="handover-box">
     <div class="handover-subtitle" id="handover-round-info">第 1 輪出戰 ｜ 總進度 1 / 40 棒</div>
     <div class="handover-player" id="handover-player-title">第 1 組 － 第 1 號選手</div>
-    <div class="handover-difficulty" id="handover-diff-hint">目前小組積分：0 分（初階題型：係數為 1）</div>
-    <div style="font-size: 1.3rem; color: #cbd5e1;">請選手就位，題目與 40 秒倒數即將開始...</div>
+    <div class="handover-difficulty" id="handover-diff-hint">目前累計解對：0 題（初階題型：係數為 1）</div>
+    <div id="handover-sec-notice" style="font-size: 1.3rem; color: #cbd5e1;">請選手就位，題目與 40 秒倒數即將開始...</div>
     <div class="handover-countdown" id="handover-timer">10</div>
     <button class="skip-handover-btn" id="skip-handover-btn">⚡ 選手已就位，立刻開始！</button>
   </div>
@@ -1043,7 +1139,7 @@
   </div>
 </div>
 
-<!-- 5. 最終結算畫面（團體頒獎台 / 單人成績上傳與英雄榜） -->
+<!-- 5. 最終結算畫面 -->
 <div id="podium-modal">
   <div class="setup-box" style="max-width: 740px;">
     <h1 id="podium-title">🎉 挑戰完成！最終排行榜</h1>
@@ -1084,6 +1180,10 @@
         <div class="factor-slot" id="slot-0">點選因式 ①</div>
         <div class="multiply-sign">×</div>
         <div class="factor-slot" id="slot-1">點選因式 ②</div>
+        <button class="giveup-btn" id="giveup-btn" title="放棄此題，同難度換下一題">
+          <span>🏳️ 放棄</span>
+          <span style="font-size: 0.85rem; font-weight: bold;">同難度換題</span>
+        </button>
       </div>
     </div>
 
@@ -1162,6 +1262,11 @@ class SoundFX {
 
   unselect() {
     this.playTone(390, 'sine', 0.08, 0, 0.12);
+  }
+
+  skipQuestion() {
+    this.playTone(440, 'triangle', 0.1, 0, 0.18);
+    this.playTone(350, 'triangle', 0.14, 0.08, 0.18);
   }
 
   alertPop() {
@@ -1461,7 +1566,6 @@ async function fetchLeaderboardFromCloud() {
 async function submitSoloScoreToCloud(payload) {
   const localTop10 = saveLocalFallbackRecord(payload);
   try {
-    // 使用 text/plain 避免 CORS preflight OPTIONS 請求被 Apps Script 擋下
     const res = await fetch(GAS_WEBAPP_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1516,7 +1620,7 @@ function escapeHtml(str) {
  * 5. 雙模式遊戲狀態與核心邏輯
  * ==========================================
  */
-const TEAM_TURN_SECONDS = 40;
+const DEFAULT_TEAM_TURN_SECONDS = 40;
 const HANDOVER_SECONDS = 10;
 
 let state = {
@@ -1524,6 +1628,7 @@ let state = {
   // 團體模式設定
   teamCount: 4,
   membersPerTeam: 5,
+  teamTurnSeconds: DEFAULT_TEAM_TURN_SECONDS,
   orderMode: 'interleaved',
   teams: [],
   schedule: [],
@@ -1540,8 +1645,8 @@ let state = {
   isConfirmOpen: false,
   pendingConfirmAction: null,
   handoverRemain: HANDOVER_SECONDS,
-  activeTurnDuration: TEAM_TURN_SECONDS,
-  turnRemainMs: TEAM_TURN_SECONDS * 1000,
+  activeTurnDuration: DEFAULT_TEAM_TURN_SECONDS,
+  turnRemainMs: DEFAULT_TEAM_TURN_SECONDS * 1000,
   lastTickTime: 0,
   timerFrameId: null,
   usedQuestionIds: new Set(),
@@ -1566,10 +1671,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
 function updateRuleSummary() {
   const turnsPerTeam = state.membersPerTeam * 2;
-  const totalSecPerTeam = turnsPerTeam * TEAM_TURN_SECONDS;
+  const totalSecPerTeam = turnsPerTeam * state.teamTurnSeconds;
   document.getElementById('rule-summary').innerHTML = `
-    計時規格：每組 <b>${state.membersPerTeam} 人</b> × 2 次 ＝ <b>${turnsPerTeam} 棒次</b> ｜ 每棒精準 <b>${TEAM_TURN_SECONDS} 秒</b>（小組總作答時間 <b>${totalSecPerTeam} 秒</b>）＋ 換人 <b>${HANDOVER_SECONDS} 秒</b>準備<br>
-    計分與晉級：答對 <b>+10 分</b>（40秒內可連續解題）、答錯 <b>−4 分</b>（最低 0 分）｜ 分數越高題目越難！
+    計時規格：每組 <b>${state.membersPerTeam} 人</b> × 2 次 ＝ <b>${turnsPerTeam} 棒次</b> ｜ 每棒精準 <b>${state.teamTurnSeconds} 秒</b>（小組總作答時間 <b>${totalSecPerTeam} 秒</b>）＋ 換人 <b>${HANDOVER_SECONDS} 秒</b>準備<br>
+    計分與晉級：答對 <b>+10 分</b>、答錯 <b>−4 分</b>（最低 0 分）｜ <b>每答對 2 題提升一級難度</b>（放棄換題維持同難度）！
   `;
 }
 
@@ -1608,6 +1713,16 @@ document.querySelectorAll('#members-count-group .select-btn').forEach(btn => {
     document.querySelectorAll('#members-count-group .select-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.membersPerTeam = parseInt(btn.dataset.val, 10);
+    updateRuleSummary();
+  });
+});
+
+document.querySelectorAll('#team-duration-group .select-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sfx.click();
+    document.querySelectorAll('#team-duration-group .select-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.teamTurnSeconds = parseInt(btn.dataset.val, 10);
     updateRuleSummary();
   });
 });
@@ -1748,6 +1863,50 @@ document.getElementById('bgm-btn').addEventListener('click', (e) => {
   e.target.classList.toggle('bgm-on', isPlaying);
 });
 
+// 10隻隨機奔跑動物清單（附逗趣旁白）
+const RUNAWAY_ANIMALS = [
+  { emoji: '🐕', name: '柴犬', msg: '汪汪！這題太難，我先溜啦～' },
+  { emoji: '🐈', name: '橘貓', msg: '喵嗚～本喵決定戰略性撤退！' },
+  { emoji: '🐇', name: '小白兔', msg: '蹦蹦跳！換一題手氣會更好！' },
+  { emoji: '🐖', name: '粉紅豬', msg: '哼哼！這題交給下一題報仇！' },
+  { emoji: '🐧', name: '企鵝', msg: '搖搖擺擺～滑走換新題囉！' },
+  { emoji: '🦖', name: '小恐龍', msg: '吼嗚！這題太兇猛，快逃啊！' },
+  { emoji: '🦊', name: '小狐狸', msg: '嘿嘿～留得青山在，換題再戰！' },
+  { emoji: '🐢', name: '小烏龜', msg: '慢慢爬走～這題先跳過吧！' },
+  { emoji: '🦆', name: '小鴨子', msg: '呱呱呱！鴨子划水換題去！' },
+  { emoji: '🦙', name: '草泥馬', msg: '呸！這題不合胃口，換一題！' }
+];
+let lastAnimalIdx = -1;
+
+function spawnRunningAnimal() {
+  let idx = Math.floor(Math.random() * RUNAWAY_ANIMALS.length);
+  if (idx === lastAnimalIdx) {
+    idx = (idx + 1) % RUNAWAY_ANIMALS.length;
+  }
+  lastAnimalIdx = idx;
+  const animal = RUNAWAY_ANIMALS[idx];
+
+  const container = document.createElement('div');
+  container.className = 'running-animal-container';
+  // 隨機微調垂直高度，每次跑出來的高度略有變化更生動
+  container.style.bottom = `${14 + Math.floor(Math.random() * 18)}%`;
+  container.innerHTML = `
+    <div class="running-animal-emoji">${animal.emoji}</div>
+    <div class="running-animal-bubble">${animal.msg}</div>
+  `;
+  document.body.appendChild(container);
+  setTimeout(() => container.remove(), 2400);
+}
+
+// 放棄並同難度換下一題按鈕（不增加已解題數、不提升難度、維持同一層級，並隨機跑出一隻動物）
+document.getElementById('giveup-btn').addEventListener('click', () => {
+  if (state.isChecking || state.phase !== 'playing' || state.isPaused || state.isConfirmOpen) return;
+  sfx.skipQuestion();
+  spawnRunningAnimal();
+  showFloatingText('🏳️ 放棄此題，同難度換新題！', '#fbbf24');
+  loadNextQuestion();
+});
+
 // 暫停按鈕
 document.getElementById('pause-btn').addEventListener('click', () => {
   if (state.phase !== 'playing' && state.phase !== 'handover') return;
@@ -1885,15 +2044,21 @@ function shuffle(arr) {
   return copy;
 }
 
-function getDifficultyByScore(score) {
-  if (score < 30) {
+/**
+ * 難度分級規則：每答對 2 題往上提一個難度
+ * solvedCount: 0~1 -> 初階 (theme1)
+ * solvedCount: 2~3 -> 中階 (theme2)
+ * solvedCount: >=4 -> 高階魔王 (theme3)
+ */
+function getDifficultyBySolvedCount(solvedCount) {
+  if (solvedCount < 2) {
     return {
       category: 'theme1',
       label: '初階：係數為 1',
       badgeClass: 'diff-1',
-      desc: '初階題型（係數為 1）'
+      desc: '初階題型（係數為 1，一次項為正）'
     };
-  } else if (score < 70) {
+  } else if (solvedCount < 4) {
     return {
       category: 'theme2',
       label: '中階：係數不為 1',
@@ -1910,13 +2075,21 @@ function getDifficultyByScore(score) {
   }
 }
 
-function drawQuestionByScore(score) {
-  const diff = getDifficultyByScore(score);
+function drawQuestionBySolvedCount(solvedCount) {
+  const diff = getDifficultyBySolvedCount(solvedCount);
   let pool = QUESTION_BANK.filter(q => q.category === diff.category && !state.usedQuestionIds.has(q.id));
+
+  // 若當前這一題剛好重複，優先避開同一題
+  if (state.currentQuestion && pool.length > 1) {
+    pool = pool.filter(q => q.id !== state.currentQuestion.id);
+  }
 
   if (pool.length === 0) {
     QUESTION_BANK.filter(q => q.category === diff.category).forEach(q => state.usedQuestionIds.delete(q.id));
     pool = QUESTION_BANK.filter(q => q.category === diff.category);
+    if (state.currentQuestion && pool.length > 1) {
+      pool = pool.filter(q => q.id !== state.currentQuestion.id);
+    }
   }
 
   const chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -1932,6 +2105,7 @@ function resetCommonUIForStart() {
   document.getElementById('handover-modal').style.display = 'none';
 
   state.usedQuestionIds.clear();
+  state.currentQuestion = null;
   state.isPaused = false;
   state.isConfirmOpen = false;
 
@@ -1970,7 +2144,7 @@ function startTeamTournament() {
   resetCommonUIForStart();
   document.getElementById('next-player-btn').style.display = 'inline-block';
 
-  const totalSecPerTeam = state.membersPerTeam * 2 * TEAM_TURN_SECONDS;
+  const totalSecPerTeam = state.membersPerTeam * 2 * state.teamTurnSeconds;
   state.teams = Array.from({ length: state.teamCount }, (_, i) => ({
     name: `第 ${i + 1} 組`,
     score: 0,
@@ -1980,7 +2154,7 @@ function startTeamTournament() {
 
   state.schedule = buildSchedule();
   state.scheduleIdx = 0;
-  state.activeTurnDuration = TEAM_TURN_SECONDS;
+  state.activeTurnDuration = state.teamTurnSeconds;
 
   renderTopBar();
   enterHandoverPhase();
@@ -2000,14 +2174,16 @@ function enterHandoverPhase() {
 
   const turn = state.schedule[state.scheduleIdx];
   const team = state.teams[turn.teamIdx];
-  const diff = getDifficultyByScore(team.score);
+  const diff = getDifficultyBySolvedCount(team.solvedTotal);
 
   document.getElementById('handover-round-info').textContent =
     `第 ${turn.roundNum} 輪出戰 ｜ 總進度 ${state.scheduleIdx + 1} / ${state.schedule.length} 棒`;
   document.getElementById('handover-player-title').textContent =
     `${team.name} － 第 ${turn.memberNum} 號選手`;
   document.getElementById('handover-diff-hint').textContent =
-    `小組目前積分：${team.score} 分 ➔ 將進入【${diff.desc}】`;
+    `小組累計解對：${team.solvedTotal} 題（積分 ${team.score} 分）➔ 【${diff.desc}】`;
+  document.getElementById('handover-sec-notice').textContent =
+    `請選手就位，題目與 ${state.teamTurnSeconds} 秒倒數即將開始...`;
   document.getElementById('handover-timer').textContent = HANDOVER_SECONDS;
 
   document.getElementById('scatter-arena').innerHTML = '';
@@ -2018,8 +2194,8 @@ function enterHandoverPhase() {
 function beginTeamPlayerTurn() {
   document.getElementById('handover-modal').style.display = 'none';
   state.phase = 'playing';
-  state.activeTurnDuration = TEAM_TURN_SECONDS;
-  state.turnRemainMs = TEAM_TURN_SECONDS * 1000;
+  state.activeTurnDuration = state.teamTurnSeconds;
+  state.turnRemainMs = state.teamTurnSeconds * 1000;
   state.solvedInThisTurn = 0;
 
   const turn = state.schedule[state.scheduleIdx];
@@ -2029,7 +2205,7 @@ function beginTeamPlayerTurn() {
   document.getElementById('solved-count-badge').textContent = `本棒已解：0 題`;
 
   sfx.countdownBeep(true);
-  sfx.startRandomBGM(false);
+  sfx.startRandomBGM(state.teamTurnSeconds > 40);
   loadNextQuestion();
 }
 
@@ -2054,13 +2230,13 @@ function startSoloChallenge(playerName) {
 
   renderTopBar();
   sfx.countdownBeep(true);
-  sfx.startRandomBGM(true); // 單人模式若選 60~120 秒，自動循環播放
+  sfx.startRandomBGM(true);
   loadNextQuestion();
   startMasterLoop();
 }
 
 /* ==========================================
- * 頂部計分板渲染（支援團體與單人雙模式）
+ * 頂部計分板渲染
  * ========================================== */
 function renderTopBar() {
   const container = document.getElementById('teams-container');
@@ -2101,11 +2277,11 @@ function renderTopBar() {
 }
 
 function loadNextQuestion() {
-  const currentScore = state.gameMode === 'team'
-    ? state.teams[state.schedule[state.scheduleIdx].teamIdx].score
-    : state.soloScore;
+  const currentSolved = state.gameMode === 'team'
+    ? state.teams[state.schedule[state.scheduleIdx].teamIdx].solvedTotal
+    : state.soloSolved;
 
-  const { question, diff } = drawQuestionByScore(currentScore);
+  const { question, diff } = drawQuestionBySolvedCount(currentSolved);
 
   state.currentQuestion = question;
   state.shuffledOptions = shuffle(question.options);
@@ -2213,15 +2389,18 @@ function checkAnswer() {
 
   if (isCorrect) {
     sfx.correct();
+    let newTotalSolved = 0;
     if (state.gameMode === 'team') {
       const team = state.teams[state.schedule[state.scheduleIdx].teamIdx];
       team.score += 10;
       team.solvedTotal += 1;
+      newTotalSolved = team.solvedTotal;
       state.solvedInThisTurn += 1;
       document.getElementById('solved-count-badge').textContent = `本棒已解：${state.solvedInThisTurn} 題`;
     } else {
       state.soloScore += 10;
       state.soloSolved += 1;
+      newTotalSolved = state.soloSolved;
       document.getElementById('solved-count-badge').textContent = `已解：${state.soloSolved} 題`;
     }
 
@@ -2231,7 +2410,14 @@ function checkAnswer() {
 
     const rect = slot0.getBoundingClientRect();
     spawnConfetti(rect.left + rect.width, rect.top + 38, 65);
-    showFloatingText('⭕ 答對！+10 分', '#22c55e');
+
+    if (newTotalSolved === 2) {
+      showFloatingText('⬆️ 答對 +10 分！難度升級為【中階】', '#38bdf8');
+    } else if (newTotalSolved === 4) {
+      showFloatingText('🔥 答對 +10 分！進入【高階魔王】', '#f59e0b');
+    } else {
+      showFloatingText('⭕ 答對！+10 分', '#22c55e');
+    }
 
     setTimeout(() => {
       if (state.phase === 'playing') {
