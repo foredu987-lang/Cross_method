@@ -39,6 +39,173 @@
     overflow: hidden;
   }
 
+
+  /* ==========================================
+   * 開場歡樂迎賓畫面 (#welcome-splash)
+   * ========================================== */
+  #welcome-splash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 20px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  #welcome-splash.fade-out {
+    opacity: 0;
+    transform: scale(1.06);
+    pointer-events: none;
+  }
+
+  #splash-animal-stage {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .splash-animal {
+    position: absolute;
+    font-size: clamp(3.4rem, 6vw, 5.4rem);
+    line-height: 1;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+    will-change: transform;
+  }
+
+  /* 左往右跑 + 上下彈跳 */
+  .splash-run-ltr {
+    left: -120px;
+    animation: splashRunLTR var(--dur, 7s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  /* 右往左跑 + 上下彈跳 */
+  .splash-run-rtl {
+    right: -120px;
+    animation: splashRunRTL var(--dur, 7s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  /* 原地開心跳來跳去 */
+  .splash-hop {
+    animation: splashHop var(--dur, 1.2s) ease-in-out infinite alternate;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes splashRunLTR {
+    0%   { transform: translateX(0) translateY(0) scaleX(-1) rotate(-5deg); }
+    10%  { transform: translateX(12vw) translateY(-28px) scaleX(-1) rotate(6deg); }
+    20%  { transform: translateX(24vw) translateY(0) scaleX(-1) rotate(-5deg); }
+    30%  { transform: translateX(36vw) translateY(-32px) scaleX(-1) rotate(6deg); }
+    40%  { transform: translateX(48vw) translateY(0) scaleX(-1) rotate(-5deg); }
+    50%  { transform: translateX(60vw) translateY(-28px) scaleX(-1) rotate(6deg); }
+    60%  { transform: translateX(72vw) translateY(0) scaleX(-1) rotate(-5deg); }
+    70%  { transform: translateX(84vw) translateY(-32px) scaleX(-1) rotate(6deg); }
+    80%  { transform: translateX(96vw) translateY(0) scaleX(-1) rotate(-5deg); }
+    90%  { transform: translateX(108vw) translateY(-28px) scaleX(-1) rotate(6deg); }
+    100% { transform: translateX(120vw) translateY(0) scaleX(-1) rotate(-5deg); }
+  }
+
+  @keyframes splashRunRTL {
+    0%   { transform: translateX(0) translateY(0) rotate(5deg); }
+    10%  { transform: translateX(-12vw) translateY(-28px) rotate(-6deg); }
+    20%  { transform: translateX(-24vw) translateY(0) rotate(5deg); }
+    30%  { transform: translateX(-36vw) translateY(-32px) rotate(-6deg); }
+    40%  { transform: translateX(-48vw) translateY(0) rotate(5deg); }
+    50%  { transform: translateX(-60vw) translateY(-28px) rotate(-6deg); }
+    60%  { transform: translateX(-72vw) translateY(0) rotate(5deg); }
+    70%  { transform: translateX(-84vw) translateY(-32px) rotate(-6deg); }
+    80%  { transform: translateX(-96vw) translateY(0) rotate(5deg); }
+    90%  { transform: translateX(-108vw) translateY(-28px) rotate(-6deg); }
+    100% { transform: translateX(-120vw) translateY(0) rotate(5deg); }
+  }
+
+  @keyframes splashHop {
+    0%   { transform: translateY(0) scale(1, 0.92) rotate(-6deg); }
+    50%  { transform: translateY(-38px) scale(0.95, 1.08) rotate(4deg); }
+    100% { transform: translateY(0) scale(1.04, 0.94) rotate(8deg); }
+  }
+
+  .splash-center-card {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(8px);
+    border: 3px solid rgba(56, 189, 248, 0.65);
+    border-radius: 36px;
+    padding: 36px 52px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(56, 189, 248, 0.25);
+    max-width: 780px;
+    width: 92%;
+  }
+
+  .splash-badge {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.2);
+    border: 2px solid #fbbf24;
+    color: #fde047;
+    padding: 6px 20px;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .splash-title {
+    margin: 0 0 12px;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+
+  .splash-subtitle {
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    color: #cbd5e1;
+    margin-bottom: 32px;
+    font-weight: bold;
+  }
+
+  .mega-start-btn {
+    background: linear-gradient(180deg, #4ade80 0%, #22c55e 60%, #16a34a 100%);
+    color: #052e16;
+    border: 4px solid #bbf7d0;
+    border-radius: 32px;
+    padding: 26px 76px;
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    cursor: pointer;
+    box-shadow: 0 12px 0 #15803d, 0 20px 45px rgba(34, 197, 94, 0.55);
+    transition: transform 0.12s, box-shadow 0.12s;
+    animation: megaPulse 1.6s infinite ease-in-out;
+  }
+
+  .mega-start-btn:hover {
+    filter: brightness(1.06);
+  }
+
+  .mega-start-btn:active {
+    transform: translateY(8px);
+    box-shadow: 0 4px 0 #15803d, 0 10px 25px rgba(34, 197, 94, 0.45);
+  }
+
+  @keyframes megaPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+
   /* 全螢幕遮罩共用 */
   #setup-modal, #handover-modal, #podium-modal, #pause-modal, #confirm-modal, #rules-modal, #leaderboard-modal {
     position: fixed;
@@ -1000,6 +1167,17 @@
 <!-- 外部5首40秒緊張配樂隨機輪播 -->
 <audio id="bgm-audio" preload="auto"></audio>
 
+<!-- 0. 開場動物嘉年華迎賓開始畫面 -->
+<div id="welcome-splash">
+  <div id="splash-animal-stage"></div>
+  <div class="splash-center-card">
+    <div class="splash-badge">🎮 國中數學 3-2 十字交乘法挑戰賽</div>
+    <h1 class="splash-title">一元二次式因式分解</h1>
+    <div class="splash-subtitle">🐕 250 題實戰題庫 × 團體接力 × 雲端英雄榜 🦖</div>
+    <button class="mega-start-btn" id="enter-setup-btn">▶ 開始</button>
+  </div>
+</div>
+
 <!-- 1. 開局設定畫面 -->
 <div id="setup-modal">
   <div class="setup-box">
@@ -1104,9 +1282,9 @@
         <p>選出<b>兩張</b>相乘等於上方多項式的因式卡片自動核對；若為完全平方式（如 $x^2+2x+1$），場上會同時出現<b>兩張</b> $(x+1)$ 供配對！卡關可按「🏳️ 放棄」同難度換題。</p>
       </div>
       <div class="rule-item">
-        <h3>2️⃣ 雙模式與 5 秒就位緩衝</h3>
+        <h3>2️⃣ 雙模式與個人化難度接續</h3>
         <ul>
-          <li><b>團體接力賽</b>：可個別設定各組人數（如第1組3人、第2組2人），每人出戰 <b>2 次</b>，換人前有 <b>5 秒</b>防偷看就位倒數。</li>
+          <li><b>團體接力賽</b>：每人出戰 <b>2 次</b>並獨立記錄個人答對題數與難度；<b>第二次出戰直接從上次未解出的原題繼續挑戰</b>（5 秒就位畫面會直接秀出該題）。</li>
           <li><b>單人挑戰賽</b>：輸入姓名挑戰最高分，結束後自動寫入 <b>Google 試算表</b>紀錄英雄榜！</li>
         </ul>
       </div>
@@ -1146,12 +1324,16 @@
   </div>
 </div>
 
-<!-- 2. 5秒換人防偷看空白遮罩（團體賽用） -->
+<!-- 2. 5秒換人就位遮罩（第二輪直接顯示接續之未完成題目） -->
 <div id="handover-modal">
   <div class="handover-box">
     <div class="handover-subtitle" id="handover-round-info">第 1 輪出戰 ｜ 總進度 1 / 40 棒</div>
     <div class="handover-player" id="handover-player-title">第 1 組 － 第 1 號選手</div>
-    <div class="handover-difficulty" id="handover-diff-hint">目前累計解對：0 題（暖身全正係數）</div>
+    <div class="handover-difficulty" id="handover-diff-hint">目前個人累計解對：0 題（暖身：全部係數為正）</div>
+    <div id="handover-resume-box" style="display: none; margin: 12px auto; padding: 14px 24px; background: rgba(239, 68, 68, 0.16); border: 2px solid #f59e0b; border-radius: 18px; max-width: 540px;">
+      <div style="font-size: 1.15rem; font-weight: bold; color: #fde047; margin-bottom: 6px;">🔥 接續上次未完成題目，準備再戰！</div>
+      <div id="handover-resume-poly" style="font-size: 2.3rem; font-weight: 900; color: #ffffff; letter-spacing: 1px;">x<sup>2</sup> + 5x + 6</div>
+    </div>
     <div id="handover-sec-notice" style="font-size: 1.3rem; color: #cbd5e1;">請選手就位，題目與 40 秒倒數即將開始...</div>
     <div class="handover-countdown" id="handover-timer">5</div>
     <button class="skip-handover-btn" id="skip-handover-btn">⚡ 選手已就位，立刻開始！</button>
@@ -1676,6 +1858,7 @@ let state = {
   teamTurnSeconds: DEFAULT_TEAM_TURN_SECONDS,
   orderMode: 'interleaved',
   teams: [],
+  playerProfiles: {},
   schedule: [],
   scheduleIdx: 0,
   // 單人模式設定
@@ -1704,7 +1887,76 @@ let state = {
   isChecking: false
 };
 
+
+/**
+ * ==========================================
+ * 開場迎賓畫面：動物群跑來跑去、跳來跳去特效
+ * ==========================================
+ */
+function initWelcomeSplashAnimals() {
+  const stage = document.getElementById('splash-animal-stage');
+  if (!stage) return;
+  stage.innerHTML = '';
+
+  // 1. 跑來跑去的動物隊伍（左右雙向奔跑於不同高度軌道）
+  const runners = [
+    { emoji: '🐕', dir: 'ltr', top: '10%', dur: '6.8s', delay: '-1.2s' },
+    { emoji: '🐈', dir: 'rtl', top: '18%', dur: '7.5s', delay: '-3.0s' },
+    { emoji: '🐇', dir: 'ltr', top: '28%', dur: '5.6s', delay: '-0.5s' },
+    { emoji: '🦖', dir: 'rtl', top: '72%', dur: '8.2s', delay: '-2.1s' },
+    { emoji: '🦊', dir: 'ltr', top: '80%', dur: '6.2s', delay: '-4.0s' },
+    { emoji: '🐖', dir: 'rtl', top: '87%', dur: '7.1s', delay: '-1.5s' },
+    { emoji: '🐧', dir: 'ltr', top: '64%', dur: '7.8s', delay: '-5.2s' },
+    { emoji: '🦙', dir: 'rtl', top: '12%', dur: '8.6s', delay: '-4.4s' }
+  ];
+
+  runners.forEach(item => {
+    const el = document.createElement('div');
+    el.className = `splash-animal ${item.dir === 'ltr' ? 'splash-run-ltr' : 'splash-run-rtl'}`;
+    el.textContent = item.emoji;
+    el.style.top = item.top;
+    el.style.setProperty('--dur', item.dur);
+    el.style.setProperty('--delay', item.delay);
+    stage.appendChild(el);
+  });
+
+  // 2. 在畫面四周開心跳來跳去的動物
+  const hoppers = [
+    { emoji: '🦆', left: '7%',  top: '42%', dur: '0.95s', delay: '0s' },
+    { emoji: '🐢', right: '8%', top: '44%', dur: '1.35s', delay: '0.2s' },
+    { emoji: '🐸', left: '14%', top: '76%', dur: '0.85s', delay: '0.4s' },
+    { emoji: '🦘', right: '14%', top: '24%', dur: '0.9s',  delay: '0.1s' },
+    { emoji: '🐿️', left: '16%', top: '22%', dur: '1.05s', delay: '0.3s' },
+    { emoji: '🐼', right: '13%', top: '76%', dur: '1.2s',  delay: '0.5s' }
+  ];
+
+  hoppers.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'splash-animal splash-hop';
+    el.textContent = item.emoji;
+    if (item.left) el.style.left = item.left;
+    if (item.right) el.style.right = item.right;
+    el.style.top = item.top;
+    el.style.setProperty('--dur', item.dur);
+    el.style.setProperty('--delay', item.delay);
+    stage.appendChild(el);
+  });
+}
+
+document.getElementById('enter-setup-btn').addEventListener('click', () => {
+  sfx.init();
+  sfx.countdownBeep(true);
+  spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.5, 85);
+
+  const splash = document.getElementById('welcome-splash');
+  splash.classList.add('fade-out');
+  setTimeout(() => {
+    splash.style.display = 'none';
+  }, 400);
+});
+
 window.addEventListener('DOMContentLoaded', () => {
+  initWelcomeSplashAnimals();
   if (typeof QUESTION_BANK === 'undefined' || !Array.isArray(QUESTION_BANK)) {
     alert('找不到題庫檔案 questions.js！請確認 questions.js 與此 HTML 檔案放在同一個資料夾內。');
   }
@@ -1978,13 +2230,17 @@ function spawnRunningAnimal() {
   setTimeout(() => container.remove(), 2400);
 }
 
-// 放棄並同難度換下一題按鈕
+// 放棄並同難度換下一題按鈕（清除原未完成題目並同難度換新題）
 document.getElementById('giveup-btn').addEventListener('click', () => {
   if (state.isChecking || state.phase !== 'playing' || state.isPaused || state.isConfirmOpen) return;
+  if (state.gameMode === 'team') {
+    const profile = getCurrentPlayerProfile();
+    profile.pendingQuestion = null;
+  }
   sfx.skipQuestion();
   spawnRunningAnimal();
   showFloatingText('🏳️ 放棄此題，同難度換新題！', '#fbbf24');
-  loadNextQuestion();
+  loadNextQuestion(false);
 });
 
 // 暫停按鈕
@@ -2234,6 +2490,19 @@ function buildSchedule() {
   return schedule;
 }
 
+function getPlayerKey(turn) {
+  return `${turn.teamIdx}-${turn.memberNum}`;
+}
+
+function getCurrentPlayerProfile() {
+  const turn = state.schedule[state.scheduleIdx];
+  const key = getPlayerKey(turn);
+  if (!state.playerProfiles[key]) {
+    state.playerProfiles[key] = { solvedCount: 0, pendingQuestion: null };
+  }
+  return state.playerProfiles[key];
+}
+
 function startTeamTournament() {
   resetCommonUIForStart();
   document.getElementById('next-player-btn').style.display = 'inline-block';
@@ -2249,6 +2518,7 @@ function startTeamTournament() {
     };
   });
 
+  state.playerProfiles = {};
   state.schedule = buildSchedule();
   state.scheduleIdx = 0;
   state.activeTurnDuration = state.teamTurnSeconds;
@@ -2272,18 +2542,39 @@ function enterHandoverPhase() {
 
   const turn = state.schedule[state.scheduleIdx];
   const team = state.teams[turn.teamIdx];
-  const diff = getDifficultyBySolvedCount(team.solvedTotal);
+  const profile = getCurrentPlayerProfile();
+  const diff = getDifficultyBySolvedCount(profile.solvedCount);
 
   document.getElementById('handover-round-info').textContent =
     `第 ${turn.roundNum} 輪出戰（本組共 ${team.memberCount} 人）｜ 總進度 ${state.scheduleIdx + 1} / ${state.schedule.length} 棒`;
   document.getElementById('handover-player-title').textContent =
-    `${team.name} － 第 ${turn.memberNum} 號選手`;
-  document.getElementById('handover-diff-hint').textContent =
-    `小組累計解對：${team.solvedTotal} 題（積分 ${team.score} 分）➔ 【${diff.desc}】`;
-  document.getElementById('handover-sec-notice').textContent =
-    `請選手就位，題目與 ${state.teamTurnSeconds} 秒倒數即將開始...`;
-  document.getElementById('handover-timer').textContent = HANDOVER_SECONDS;
+    `${team.name} － 第 ${turn.memberNum} 號選手（第 ${turn.roundNum} 次出戰）`;
 
+  const resumeBox = document.getElementById('handover-resume-box');
+  const resumePoly = document.getElementById('handover-resume-poly');
+
+  if (turn.roundNum === 2 && profile.pendingQuestion) {
+    document.getElementById('handover-diff-hint').textContent =
+      `接續個人進度（個人已解 ${profile.solvedCount} 題 ➔ ${diff.desc}）`;
+    resumePoly.innerHTML = profile.pendingQuestion.html;
+    resumeBox.style.display = 'block';
+    document.getElementById('handover-sec-notice').textContent =
+      `⚡ 接續上次未完成題目（已直接顯示於上方），${state.teamTurnSeconds} 秒倒數即將開始！`;
+  } else if (turn.roundNum === 2) {
+    document.getElementById('handover-diff-hint').textContent =
+      `接續個人進度（個人已解 ${profile.solvedCount} 題 ➔ ${diff.desc}）`;
+    resumeBox.style.display = 'none';
+    document.getElementById('handover-sec-notice').textContent =
+      `請選手就位，將接續個人難度抽出新題目（限時 ${state.teamTurnSeconds} 秒）...`;
+  } else {
+    document.getElementById('handover-diff-hint').textContent =
+      `個人初始階段：${diff.desc}`;
+    resumeBox.style.display = 'none';
+    document.getElementById('handover-sec-notice').textContent =
+      `請選手就位，題目與 ${state.teamTurnSeconds} 秒倒數即將開始...`;
+  }
+
+  document.getElementById('handover-timer').textContent = HANDOVER_SECONDS;
   document.getElementById('scatter-arena').innerHTML = '';
   document.getElementById('handover-modal').style.display = 'flex';
   renderTopBar();
@@ -2299,13 +2590,15 @@ function beginTeamPlayerTurn() {
 
   const turn = state.schedule[state.scheduleIdx];
   const team = state.teams[turn.teamIdx];
+  const profile = getCurrentPlayerProfile();
   document.getElementById('active-player-badge').textContent =
     `${team.name} － ${turn.memberNum}/${team.memberCount}號（第${turn.roundNum}次）`;
-  document.getElementById('solved-count-badge').textContent = `本棒已解：0 題`;
+  document.getElementById('solved-count-badge').textContent =
+    `本棒：0 題（個人累計：${profile.solvedCount} 題）`;
 
   sfx.countdownBeep(true);
   sfx.startRandomBGM(true);
-  loadNextQuestion();
+  loadNextQuestion(true);
 }
 
 /* ==========================================
@@ -2376,12 +2669,26 @@ function renderTopBar() {
   }
 }
 
-function loadNextQuestion() {
-  const currentSolved = state.gameMode === 'team'
-    ? state.teams[state.schedule[state.scheduleIdx].teamIdx].solvedTotal
-    : state.soloSolved;
+function loadNextQuestion(allowResumePending = false) {
+  let question, diff;
 
-  const { question, diff } = drawQuestionBySolvedCount(currentSolved);
+  if (state.gameMode === 'team') {
+    const profile = getCurrentPlayerProfile();
+    diff = getDifficultyBySolvedCount(profile.solvedCount);
+
+    if (allowResumePending && profile.pendingQuestion) {
+      question = profile.pendingQuestion;
+    } else {
+      const drawn = drawQuestionBySolvedCount(profile.solvedCount);
+      question = drawn.question;
+      diff = drawn.diff;
+      profile.pendingQuestion = question;
+    }
+  } else {
+    const drawn = drawQuestionBySolvedCount(state.soloSolved);
+    question = drawn.question;
+    diff = drawn.diff;
+  }
 
   state.currentQuestion = question;
   state.shuffledOptions = shuffle(question.options);
@@ -2499,12 +2806,16 @@ function checkAnswer() {
     let newTotalSolved = 0;
     if (state.gameMode === 'team') {
       const team = state.teams[state.schedule[state.scheduleIdx].teamIdx];
+      const profile = getCurrentPlayerProfile();
       team.score += 10;
       team.solvedTotal += 1;
       team.remainTotalSec += BONUS_SECONDS_PER_CORRECT;
-      newTotalSolved = team.solvedTotal;
+      profile.solvedCount += 1;
+      profile.pendingQuestion = null; // 該題已成功解出，清除未完成紀錄
+      newTotalSolved = profile.solvedCount;
       state.solvedInThisTurn += 1;
-      document.getElementById('solved-count-badge').textContent = `本棒已解：${state.solvedInThisTurn} 題`;
+      document.getElementById('solved-count-badge').textContent =
+        `本棒：${state.solvedInThisTurn} 題（個人累計：${profile.solvedCount} 題）`;
     } else {
       state.soloScore += 10;
       state.soloSolved += 1;
